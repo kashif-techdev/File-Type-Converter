@@ -1,0 +1,53 @@
+import os
+import subprocess
+from tkinter import Tk, filedialog, messagebox, simpledialog
+
+def convert_opus_to_mp3_ffmpeg(input_folder, output_folder, ffmpeg_path):
+    os.makedirs(output_folder, exist_ok=True)
+    
+    opus_files = [f for f in os.listdir(input_folder) if f.lower().endswith(".opus")]
+    
+    if not opus_files:
+        print(f"No .opus files found in: {input_folder}")
+        return
+
+    for file in opus_files:
+        input_path = os.path.join(input_folder, file)
+        output_path = os.path.join(output_folder, file.replace(".opus", ".mp3"))
+
+        print(f"Converting: {input_path} -> {output_path}")
+        
+        try:
+            subprocess.run([ffmpeg_path, "-i", input_path, "-codec:a", "libmp3lame", "-qscale:a", "2", output_path], check=True)
+            print(f"✅ Converted: {file}")
+        except subprocess.CalledProcessError as e:
+            print(f"❌ Error converting {file}: {e}")
+
+def select_multiple_folders_and_convert():
+    ffmpeg_path = r"D:\University\ar.k\ffmpeg-2025-07-17-git-bc8d06d541-essentials_build\bin\ffmpeg.exe"
+    
+    root = Tk()
+    root.withdraw()
+
+    folders = []
+
+    messagebox.showinfo("Select Folders", "Select one folder at a time.\nClick 'Cancel' when done.")
+
+    while True:
+        folder = filedialog.askdirectory(title="Select a folder containing .opus files")
+        if not folder:
+            break
+        if folder not in folders:
+            folders.append(folder)
+
+    if not folders:
+        print("No folders selected. Exiting.")
+        return
+
+    for folder in folders:
+        output_folder = os.path.join(folder, "output_mp3")
+        print(f"\n🔁 Processing folder: {folder}")
+        convert_opus_to_mp3_ffmpeg(folder, output_folder, ffmpeg_path)
+
+if __name__ == "__main__":
+    select_multiple_folders_and_convert()
